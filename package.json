@@ -8,11 +8,13 @@
     "start": "next start"
   },
   "dependencies": {
+    "@prisma/client": "^6.17.1",
     "next": "15.5.6"
   },
   "devDependencies": {
-    "typescript": "^5",
     "@types/node": "^20",
-    "@types/react": "^19"
+    "@types/react": "^19",
+    "prisma": "^6.17.1",
+    "typescript": "^5"
   }
 }

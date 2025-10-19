@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model classe {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code         String    @unique @db.VarChar(20)
+  name         String    @db.VarChar(100)
+  description  String?   @db.VarChar(1000)
+  niveauid     String    @db.Uuid
+  serieid      String?   @db.Uuid
+  createdby    String    @db.VarChar(25)
+  datecreated  DateTime  @db.Timestamptz(6)
+  modifiedby   String?   @db.VarChar(25)
+  datemodified DateTime? @db.Timestamptz(6)
+  niveau       niveau    @relation(fields: [niveauid], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  serie        serie?    @relation(fields: [serieid], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model enseignement {
+  id                String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code              String          @unique @db.VarChar(20)
+  name              String          @db.VarChar(100)
+  description       String?         @db.VarChar(1000)
+  systemescolaireid String          @db.Uuid
+  createdby         String          @db.VarChar(25)
+  datecreated       DateTime        @db.Timestamptz(6)
+  modifiedby        String?         @db.VarChar(25)
+  datemodified      DateTime?       @db.Timestamptz(6)
+  systemescolaire   systemescolaire @relation(fields: [systemescolaireid], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  niveau            niveau[]
+  serie             serie[]
+}
+
+model niveau {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String       @db.VarChar(100)
+  ranking        Int
+  description    String?      @db.VarChar(1000)
+  enseignementid String       @db.Uuid
+  createdby      String       @db.VarChar(25)
+  datecreated    DateTime     @db.Timestamptz(6)
+  modifiedby     String?      @db.VarChar(25)
+  datemodified   DateTime?    @db.Timestamptz(6)
+  code           String       @db.VarChar(20)
+  classe         classe[]
+  enseignement   enseignement @relation(fields: [enseignementid], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model serie {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String       @unique @db.VarChar(20)
+  name           String       @db.VarChar(100)
+  description    String?      @db.VarChar(1000)
+  enseignementid String       @db.Uuid
+  createdby      String       @db.VarChar(25)
+  datecreated    DateTime     @db.Timestamptz(6)
+  modifiedby     String?      @db.VarChar(25)
+  datemodified   DateTime?    @db.Timestamptz(6)
+  classe         classe[]
+  enseignement   enseignement @relation(fields: [enseignementid], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model systemescolaire {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String         @db.VarChar(100)
+  primaryowner   String         @db.VarChar(100)
+  secondaryowner String?        @db.VarChar(100)
+  code           String         @unique @db.VarChar(10)
+  website        String?        @db.VarChar(100)
+  notes          String?        @db.VarChar(1000)
+  createdby      String         @db.VarChar(25)
+  datecreated    DateTime       @db.Timestamptz(6)
+  modifiedby     String?        @db.VarChar(25)
+  datemodified   DateTime?      @db.Timestamptz(6)
+  enseignement   enseignement[]
+}
+
+enum gender {
+  masculin
+  feminin
+}
+
+enum inactiveinscriptionreason {
+  Change_Classe
+  Exclusion
+  Deces
+  Fin_Annee
+}
